@@ -33,7 +33,7 @@ class ManyToMany[L_ID, R_ID, L: Entity, R: Entity](BaseRelation):
         )
 
     @staticmethod
-    def create_mutation(left_id: L_ID, right_id: R_ID) -> CreateMutation:
+    def create_mutation(left_id: L_ID, right_id: R_ID) -> CreateMutation[L_ID, R_ID]:
         """Build a mutation that links one left entity to one right entity.
 
         Args:
@@ -49,7 +49,7 @@ class ManyToMany[L_ID, R_ID, L: Entity, R: Entity](BaseRelation):
         )
 
     @staticmethod
-    def update_left_mutation(right_id: R_ID, left: L) -> UpdateLeftMutation:
+    def update_left_mutation(right_id: R_ID, left: L) -> UpdateLeftMutation[R_ID, L]:
         """Build a mutation that changes one left entity in the relation.
 
         Args:
