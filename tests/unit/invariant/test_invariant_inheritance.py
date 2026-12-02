@@ -119,7 +119,7 @@ def test_property_override_disables_inherited_check_without_evaluation() -> None
 
     class Child(Base):
         @property
-        def check(self) -> str:
+        def check(self) -> str:  # ty: ignore[incompatible-property-override]  # pyright: ignore[reportIncompatibleMethodOverride]
             raise AssertionError("property must not be evaluated")
 
     assert isinstance(Child(), Child)
@@ -222,7 +222,7 @@ def test_unmarked_methods_and_descriptors_are_not_invoked() -> None:
             raise AssertionError("marked function inside a descriptor must not run")
 
         @classmethod
-        @invariant
+        @invariant  # pyright: ignore[reportArgumentType]
         def marked_class(cls) -> Result[Exception, None]:
             raise AssertionError("marked function inside a descriptor must not run")
 

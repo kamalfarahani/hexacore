@@ -1,6 +1,7 @@
-"""Provide subclassable SQLAlchemy repository adapters."""
+from .read_query_executor import SQLAlchemyReadQueryExecutor
+from .write_query_executor import SQLAlchemyWriteQueryExecutor
 
-from .entity import SQLAlchemyEntityRepository
-from .relation import SQLAlchemyRelationRepository
-
-__all__ = ["SQLAlchemyEntityRepository", "SQLAlchemyRelationRepository"]
+__all__ = [
+    "SQLAlchemyReadQueryExecutor",
+    "SQLAlchemyWriteQueryExecutor",
+]

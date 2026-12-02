@@ -86,7 +86,7 @@ class MethodContainer:
         MethodContainer,
         MethodContainer().check,
         staticmethod(MethodContainer.check),
-        classmethod(MethodContainer.check),
+        classmethod(lambda cls: Result.Success(None)),
         property(MethodContainer.check),
     ],
     ids=[

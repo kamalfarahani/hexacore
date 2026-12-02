@@ -130,7 +130,9 @@ class TestContextManager:
             raise ValueError("kaboom")
 
         assert fake_connection.exit_calls == 1
-        exc_type, exc_val, exc_tb = fake_connection.last_exit_info  # type: ignore[misc]
+        exit_info = fake_connection.last_exit_info
+        assert exit_info is not None
+        exc_type, exc_val, exc_tb = exit_info
         assert exc_type is ValueError
         assert isinstance(exc_val, ValueError)
         assert exc_tb is not None

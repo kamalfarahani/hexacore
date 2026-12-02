@@ -1,13 +1,9 @@
-from .base import BaseDBCommand, BaseEntityRepository, BaseRelationRepository
-from .sqlalchemy import SQLAlchemyEntityRepository, SQLAlchemyRelationRepository
-
-type BaseRepository = BaseEntityRepository | BaseRelationRepository
+from .base import BaseReadQueryExecutor, BaseWriteQueryExecutor
+from .sqlalchemy import SQLAlchemyReadQueryExecutor, SQLAlchemyWriteQueryExecutor
 
 __all__ = [
-    "BaseDBCommand",
-    "BaseEntityRepository",
-    "BaseRelationRepository",
-    "BaseRepository",
-    "SQLAlchemyEntityRepository",
-    "SQLAlchemyRelationRepository",
+    "BaseReadQueryExecutor",
+    "BaseWriteQueryExecutor",
+    "SQLAlchemyReadQueryExecutor",
+    "SQLAlchemyWriteQueryExecutor",
 ]

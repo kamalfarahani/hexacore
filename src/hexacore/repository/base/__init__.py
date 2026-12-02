@@ -1,11 +1,7 @@
-from .entity import (
-    BaseDBCommand,
-    BaseEntityRepository,
-)
-from .relation import BaseRelationRepository
+from .read_query_executor import BaseReadQueryExecutor
+from .write_query_executor import BaseWriteQueryExecutor
 
 __all__ = [
-    "BaseDBCommand",
-    "BaseEntityRepository",
-    "BaseRelationRepository",
+    "BaseReadQueryExecutor",
+    "BaseWriteQueryExecutor",
 ]

@@ -4,17 +4,13 @@ from abc import ABC, abstractmethod
 from types import TracebackType
 from typing import Self
 
-from hexacore.repository import BaseRepository
 
+class BaseUnitOfWork(ABC):
+    """Manage a transaction and its resources within a context.
 
-class BaseUnitOfWork[R: BaseRepository](ABC):
-    """Base unit of work interface."""
-
-    @property
-    @abstractmethod
-    def repository(self) -> R:
-        """The repository for the model type managed by this unit of work."""
-        raise NotImplementedError()
+    Call ``commit()`` explicitly to persist changes. Both normal and
+    exceptional context exit invoke ``done()`` for cleanup.
+    """
 
     def __enter__(self) -> Self:
         """Enter the unit of work context manager.
@@ -41,7 +37,7 @@ class BaseUnitOfWork[R: BaseRepository](ABC):
 
     @abstractmethod
     def done(self) -> None:
-        """Finish the unit of work and release any resources."""
+        """Roll back any uncommitted changes before releasing resources."""
         raise NotImplementedError()
 
     @abstractmethod

@@ -171,7 +171,7 @@ class RabbitMQConnection(BaseBrokerConnection):
             self._get_channel().basic_publish(
                 exchange=exchange_name,
                 routing_key=routing_key,
-                body=json.dumps(data),
+                body=json.dumps(data).encode("utf-8"),
             )
         except Exception as e:
             raise PublishError(

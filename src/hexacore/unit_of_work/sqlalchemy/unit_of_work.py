@@ -1,30 +1,18 @@
-from abc import abstractmethod
 from collections.abc import Callable
 
 from sqlalchemy.orm import Session
-
-from hexacore.repository.sqlalchemy import (
-    SQLAlchemyEntityRepository,
-    SQLAlchemyRelationRepository,
-)
 
 from ..base_unit_of_work import BaseUnitOfWork
 
 type SessionFactory = Callable[[], Session]
 
 
-class SQLAlchemyUnitOfWork[
-    R: (SQLAlchemyEntityRepository | SQLAlchemyRelationRepository)
-](BaseUnitOfWork[R]):
-    """Manage SQLAlchemy transactions and resources for a repository.
+class SQLAlchemyUnitOfWork(BaseUnitOfWork):
+    """Manage a SQLAlchemy session and its transaction.
 
-    Subclasses implement ``repository`` using the shared session and cache it
-    in ``_repository``. The session is created on first access; ``start()``
-    initializes the repository and releases resources if initialization fails.
-
-    Context exit calls ``done()`` to roll back pending changes, close the
-    session, and clear cached resources. Call ``commit()`` explicitly to persist
-    changes. The unit of work can be reused after cleanup.
+    Accessing ``session`` or entering the context creates the session on demand.
+    Call ``commit()`` explicitly to persist changes. After context exit, the
+    instance can be used in a new context.
     """
 
     def __init__(
@@ -38,13 +26,6 @@ class SQLAlchemyUnitOfWork[
         """
         self._session_factory = session_factory
         self._session: Session | None = None
-        self._repository: R | None = None
-
-    @property
-    @abstractmethod
-    def repository(self) -> R:
-        """The repository managed by this unit of work."""
-        raise NotImplementedError()
 
     @property
     def session(self) -> Session:
@@ -55,21 +36,18 @@ class SQLAlchemyUnitOfWork[
         return self._session
 
     def start(self) -> None:
-        """Initialize the repository, reusing any existing session.
-
-        Release resources if repository initialization fails.
-        """
+        """Create the session if needed, reusing any existing session."""
         try:
-            _ = self.repository
+            _ = self.session
         except BaseException:
             self.done()
             raise
 
     def done(self) -> None:
-        """Roll back and close the session, then clear cached resources.
+        """Roll back pending changes and close the session.
 
-        Attempt to close the session even if rollback fails, and clear cached
-        resources even if cleanup raises. Later access creates fresh resources.
+        Attempt to close the session even if rollback fails. Clear the cached
+        session even if cleanup raises.
         Do nothing if no session exists.
         """
         try:
@@ -80,7 +58,6 @@ class SQLAlchemyUnitOfWork[
                     self._session.close()
         finally:
             self._session = None
-            self._repository = None
 
     def commit(self) -> None:
         """Flush pending changes and commit the current session's transaction.
