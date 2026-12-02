@@ -3,21 +3,14 @@ from abc import ABC, abstractmethod
 from katharos.types import Result
 
 
-class BaseWriteQueryExecutor[T](ABC):
-    """Define how a repository write transaction is executed.
-
-    Subclasses implement `execute` to perform the transaction and
-    `expected_change` to report its anticipated effect. Calling an executor
-    directly runs the transaction.
-    """
-
+class BaseWriteQueryExecutor[T, I](ABC):
     @abstractmethod
     def execute(self) -> Result[Exception, None]:
         """Execute the write transaction."""
 
     @abstractmethod
-    def expected_change(self) -> T:
-        """Return the change that executing the write transaction is expected to produce."""
+    def intermediate_data(self) -> I:
+        """Return the intermediate data produced by the write transaction such as generated IDs or computed values."""
 
     def __call__(self) -> Result[Exception, None]:
         """Call the execute method."""

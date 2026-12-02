@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from hexacore.repository.base.write_query_executor import BaseWriteQueryExecutor
 
 
-class SQLAlchemyWriteQueryExecutor[T](BaseWriteQueryExecutor[T]):
+class SQLAlchemyWriteQueryExecutor[T, I](BaseWriteQueryExecutor[T, I]):
     """Abstract base class for SQLAlchemy write query executors."""
 
     session: Session
@@ -12,6 +12,6 @@ class SQLAlchemyWriteQueryExecutor[T](BaseWriteQueryExecutor[T]):
         """Initialize the SQLAlchemy write query executor with a session.
 
         Args:
-            session (Session): The SQLAlchemy session to use for executing write queries.
+            session: The SQLAlchemy session to use for executing write queries.
         """
         self.session = session

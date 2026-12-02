@@ -21,7 +21,7 @@ class FixedRead(BaseReadQueryExecutor[str]):
         return self.result
 
 
-class FixedWrite(BaseWriteQueryExecutor[str]):
+class FixedWrite(BaseWriteQueryExecutor[None, str]):
     def __init__(self, result: Result[Exception, None]) -> None:
         self.result = result
         self.calls = 0
@@ -30,8 +30,8 @@ class FixedWrite(BaseWriteQueryExecutor[str]):
         self.calls += 1
         return self.result
 
-    def expected_change(self) -> str:
-        return "add Alice"
+    def intermediate_data(self) -> str:
+        return "Alice"
 
 
 @pytest.mark.parametrize(
@@ -70,14 +70,14 @@ def test_executor_classes_are_abstract(executor_class):
 @pytest.mark.parametrize(
     "executor_class", [BaseWriteQueryExecutor, SQLAlchemyWriteQueryExecutor]
 )
-def test_write_executors_require_execute_and_expected_change(executor_class):
+def test_write_executors_require_execute_and_intermediate_data(executor_class):
     class ExecuteOnly(executor_class):
         def execute(self) -> Result[Exception, None]:
             return Result.Success(None)
 
-    class ExpectedChangeOnly(executor_class):
-        def expected_change(self) -> str:
-            return "add Alice"
+    class IntermediateDataOnly(executor_class):
+        def intermediate_data(self) -> str:
+            return "Alice"
 
     assert isabstract(ExecuteOnly)
-    assert isabstract(ExpectedChangeOnly)
+    assert isabstract(IntermediateDataOnly)

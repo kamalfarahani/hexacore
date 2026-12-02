@@ -34,18 +34,18 @@ class ReadUserName(SQLAlchemyReadQueryExecutor[str | None]):
         return Result.Success(name)
 
 
-class AddUser(SQLAlchemyWriteQueryExecutor[tuple[int, str]]):
-    def __init__(self, session: Session, user_id: int, name: str) -> None:
+class AddUser(SQLAlchemyWriteQueryExecutor[None, int]):
+    def __init__(self, session: Session, name: str) -> None:
         super().__init__(session)
-        self.user_id = user_id
-        self.name = name
+        self.user = UserRow(name=name)
 
     def execute(self) -> Result[Exception, None]:
-        self.session.add(UserRow(id=self.user_id, name=self.name))
+        self.session.add(self.user)
+        self.session.flush()
         return Result.Success(None)
 
-    def expected_change(self) -> tuple[int, str]:
-        return self.user_id, self.name
+    def intermediate_data(self) -> int:
+        return self.user.id
 
 
 @pytest.fixture
@@ -70,20 +70,20 @@ def test_sqlalchemy_read_uses_supplied_session(session: Session):
     assert result.value == "Alice"
 
 
-def test_sqlalchemy_write_can_be_previewed_and_rolled_back(session: Session):
-    executor = AddUser(session, user_id=1, name="Alice")
-    user_names = select(UserRow.name)
+def test_sqlalchemy_write_returns_generated_id_and_can_be_rolled_back(session: Session):
+    executor = AddUser(session, name="Alice")
+    users = select(UserRow.id, UserRow.name)
 
     assert executor.session is session
-    assert executor.expected_change() == (1, "Alice")
     assert not session.new
-    assert session.scalars(user_names).all() == []
+    assert session.execute(users).all() == []
 
     result = executor()
     assert result.is_success()
     assert result.value is None
-    session.flush()
-    assert session.scalars(user_names).all() == ["Alice"]
+    generated_id = executor.intermediate_data()
+    assert isinstance(generated_id, int)
+    assert session.execute(users).all() == [(generated_id, "Alice")]
 
     session.rollback()
-    assert session.scalars(user_names).all() == []
+    assert session.execute(users).all() == []
