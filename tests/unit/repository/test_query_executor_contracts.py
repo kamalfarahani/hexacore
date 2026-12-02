@@ -21,7 +21,7 @@ class FixedRead(BaseReadQueryExecutor[str]):
         return self.result
 
 
-class FixedWrite(BaseWriteQueryExecutor[None, str]):
+class FixedWrite(BaseWriteQueryExecutor[str]):
     def __init__(self, result: Result[Exception, None]) -> None:
         self.result = result
         self.calls = 0

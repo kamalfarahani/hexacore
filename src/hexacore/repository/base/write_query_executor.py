@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from katharos.types import Result
 
 
-class BaseWriteQueryExecutor[T, I](ABC):
+class BaseWriteQueryExecutor[I](ABC):
     @abstractmethod
     def execute(self) -> Result[Exception, None]:
         """Execute the write transaction."""

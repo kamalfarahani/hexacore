@@ -34,7 +34,7 @@ class ReadUserName(SQLAlchemyReadQueryExecutor[str | None]):
         return Result.Success(name)
 
 
-class AddUser(SQLAlchemyWriteQueryExecutor[None, int]):
+class AddUser(SQLAlchemyWriteQueryExecutor[int]):
     def __init__(self, session: Session, name: str) -> None:
         super().__init__(session)
         self.user = UserRow(name=name)
