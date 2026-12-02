@@ -422,7 +422,7 @@ class TestInstallExtension:
         command_registry: CommandRegistry,
         registration: str,
     ) -> None:
-        original: BaseCommandHandler[BaseCommand, BaseHandleResult] = RecordingCommandHandler(
+        original: BaseCommandHandler[CommandA, BaseHandleResult] = RecordingCommandHandler(
             produced_events=[EventZ()]
         )
         match registration:

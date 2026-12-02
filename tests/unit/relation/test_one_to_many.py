@@ -91,7 +91,7 @@ def test_relation_does_not_track_mutations() -> None:
 
 def test_entity_mutations_reject_non_entities() -> None:
     with pytest.raises(ValidationError):
-        UpdateLeftMutation(right_id=uuid4(), left=object())  # type: ignore
+        UpdateLeftMutation(right_id=uuid4(), left=object())  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(ValidationError):
-        UpdateRightMutation(left_id=7, right=object())  # type: ignore
+        UpdateRightMutation(left_id=7, right=object())  # pyright: ignore[reportArgumentType]

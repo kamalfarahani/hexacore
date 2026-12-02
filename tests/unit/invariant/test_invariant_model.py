@@ -12,9 +12,10 @@ def test_model_without_invariants_validates_fields() -> None:
         value: int
 
     assert InvariantModel().model_dump() == {}
-    assert Model(value="3").model_dump() == {"value": 3}
+    model = Model(value="3")  # pyright: ignore[reportArgumentType]
+    assert model.model_dump() == {"value": 3}
     with pytest.raises(ValidationError) as caught:
-        Model(value="invalid")
+        Model(value="invalid")  # pyright: ignore[reportArgumentType]
     assert caught.value.errors()[0]["loc"] == ("value",)
 
 
@@ -45,7 +46,7 @@ def test_validation_entrypoints_run_after_field_validation(
 
     def validate() -> Model:
         if entrypoint == "init":
-            return Model(value=raw)
+            return Model(value=raw)  # pyright: ignore[reportArgumentType]
         if entrypoint == "python":
             return Model.model_validate({"value": raw})
         return Model.model_validate_json('{"value": "' + raw + '"}')
@@ -118,11 +119,13 @@ def test_collects_failures_in_order_and_preserves_error_details() -> None:
         "ctx": {"error": first_error},
     }
     assert first["input"] is models[0]
+    assert "ctx" in first
     assert first["ctx"]["error"] is first_error
     assert second["type"] == "value_error"
     assert second["loc"] == ("a_last",)
     assert second["msg"] == "Value error, second failure"
     assert second["input"] is models[0]
+    assert "ctx" in second
     wrapped = second["ctx"]["error"]
     assert isinstance(wrapped, ValueError)
     assert str(wrapped) == str(second_error)
@@ -153,6 +156,7 @@ def test_returned_exceptions_are_validation_errors(error: Exception) -> None:
         Model()
     detail = caught.value.errors()[0]
     assert detail["loc"] == ("check",)
+    assert "ctx" in detail
     contextual_error = detail["ctx"]["error"]
     if isinstance(error, ValueError):
         assert contextual_error is error
@@ -263,6 +267,7 @@ def test_raised_exceptions_stop_checks(error: Exception, earlier_failure: bool) 
         assert caught.value.error_count() == 1
         detail = caught.value.errors()[0]
         assert detail["loc"] == ()
+        assert "ctx" in detail
         assert detail["ctx"]["error"] is error
         assert detail["type"] == (
             "value_error" if isinstance(error, ValueError) else "assertion_error"
@@ -371,7 +376,7 @@ def test_invariant_contract_error_restores_assigned_value() -> None:
         @invariant
         def check(self) -> Result[Exception, None]:
             if self.value == 0:
-                return Result.Success(1)  # type: ignore[arg-type]
+                return Result.Success(1)  # ty: ignore[invalid-explicit-return]  # pyright: ignore[reportReturnType]
             return Result.Success(None)
 
     model = Model(value=1)
@@ -395,7 +400,7 @@ def test_frozen_class_option_preserves_construction_invariants() -> None:
 
     model = Model(value=1)
     with pytest.raises(ValidationError) as caught:
-        model.value = 2
+        model.value = 2  # pyright: ignore[reportAttributeAccessIssue]
     assert caught.value.errors()[0]["type"] == "frozen_instance"
     assert model.value == 1
     assert calls == [1]
@@ -433,7 +438,7 @@ def test_class_option_can_disable_assignment_validation() -> None:
     model = Model(value=1)
     model.value = 0
     assert model.value == 0
-    model.value = "invalid"  # type: ignore[assignment]
+    model.value = "invalid"  # ty: ignore[invalid-assignment]  # pyright: ignore[reportAttributeAccessIssue]
     assert model.value == "invalid"
     assert calls == [1]
 
@@ -451,7 +456,7 @@ def test_assignment_field_error_prevents_invariants_and_preserves_value() -> Non
 
     model = Model(value=1)
     with pytest.raises(ValidationError) as caught:
-        model.value = "invalid"  # type: ignore[assignment]
+        model.value = "invalid"  # ty: ignore[invalid-assignment]  # pyright: ignore[reportAttributeAccessIssue]
     assert caught.value.errors()[0]["loc"] == ("value",)
     assert calls == [1]
     assert model.value == 1

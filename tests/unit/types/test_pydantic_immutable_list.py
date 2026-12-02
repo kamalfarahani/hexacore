@@ -112,4 +112,4 @@ def test_validated_list_is_independent_of_mutable_input() -> None:
 
     assert list(result) == [1, 2]
     with pytest.raises(TypeError):
-        result[0] = 3  # type: ignore[index]
+        result[0] = 3  # ty: ignore[invalid-assignment]  # pyright: ignore[reportIndexIssue]
